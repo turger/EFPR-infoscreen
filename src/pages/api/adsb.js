@@ -1,5 +1,3 @@
-import fetch from 'node-fetch';
-
 // Cache to store the ADS-B data and the time of the last fetch
 let adsbCache = {
     data: null,

@@ -1,5 +1,3 @@
-import fetch from 'node-fetch';
-
 export default async function getAirspaces(req, res) {
     try {
         const url1 = `https://flyk.com/api/airspaces.geojson`;

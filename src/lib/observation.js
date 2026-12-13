@@ -1,4 +1,4 @@
-import {DOMParser} from 'xmldom';
+import {DOMParser} from '@xmldom/xmldom';
 
 export default async function observation() {
     const currentTime = new Date(); // Alustetaan nykyinen aika Date-objektina

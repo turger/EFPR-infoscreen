@@ -1,4 +1,4 @@
-import {DOMParser} from 'xmldom';
+import {DOMParser} from '@xmldom/xmldom';
 
 export default async function fetchAndCalculateAverages() {
     const currentTime = new Date(); // Get current time
