@@ -35,6 +35,14 @@ Runway temperature data by Vaisala.
 RUNWAY_ID=
 RUNWAY_SECRET=
 
+### Map tiles
+
+Basemap tiles from CARTO. Get a free API key from https://carto.com/basemaps and restrict it to your domains.
+
+NEXT_PUBLIC_CARTO_KEY=
+
+CARTO requires a separate key for localhost. Put the production key in `.env` and the localhost key in `.env.development.local`, which overrides it in `yarn dev` only.
+
 ### Firebase
 
 Go to firebase console and from your project go to "Project settings" and create a web app to get these following env variables.
@@ -70,3 +78,13 @@ Select `Use an existing project`
 
 When deploying a new version to Firebase:  
 `yarn fb-deploy`
+
+### Cleaning up old function images
+
+The API routes run in a Cloud Function, so the project must be on the Blaze plan. Every deploy stores a new container image of the function in Google Cloud Artifact Registry, and old images are not removed automatically. Over time they can exceed the free 0.5 GB of storage and start costing money.
+
+Run this once per project to delete images older than seven days:
+
+`firebase functions:artifacts:setpolicy --project efpr-info --days 7`
+
+The command uses the default functions region `us-central1`. Check the region with `firebase functions:list` and add `--location <region>` if the function runs elsewhere.

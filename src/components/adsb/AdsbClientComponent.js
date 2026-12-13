@@ -9,6 +9,7 @@ import {
     Polygon,
 } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
+import {tileUrl, tileAttribution} from '@/lib/mapTiles';
 import L from 'leaflet';
 import {useState, useEffect} from 'react';
 import styles from '../reactLeafletMap/mapDataStyles.module.css';
@@ -161,17 +162,11 @@ export default function AdsbClientComponent({flights, airspaces}) {
                 style={{height: '41vh', width: '100%'}}
             >
                 <ZoomHandler initialZoom={initial_zoom} />
-                {isDarkMode ? (
-                    <TileLayer
-                        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors & CartoDB'
-                    />
-                ) : (
-                    <TileLayer
-                        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                    />
-                )}
+                <TileLayer
+                    key={isDarkMode ? 'dark' : 'light'}
+                    url={tileUrl(isDarkMode)}
+                    attribution={tileAttribution}
+                />
                 <Marker
                     position={aerodome_location}
                     icon={rotatedIcon(

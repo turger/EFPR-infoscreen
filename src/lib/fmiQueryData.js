@@ -10,7 +10,7 @@ export const projectionBounds = [
 const projectionSrs = 'EPSG:3857';
 
 export function requestRainRadar(time) {
-    return wmsRequestConfig('Radar:suomi_rr_eureffin', time); // Radar:suomi ... is the layer id to get the current and previous data
+    return wmsRequestConfig('Radar:radar_finland_cappi_rate', time); // Rain rate composite of Finland. FMI retired the older suomi_rr_eureffin layer.
 }
 
 //setting the query params for the request

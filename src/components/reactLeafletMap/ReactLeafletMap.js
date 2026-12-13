@@ -12,6 +12,7 @@ import {
 } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import {tileUrl, tileAttribution} from '@/lib/mapTiles';
 import styles from './mapDataStyles.module.css';
 
 /* Rotates icon to be displayed on the map according to the direction its headed towards */
@@ -173,12 +174,8 @@ export default function ReactLeafletMap({
             <ZoomHandler initialZoom={initialZoom} />
             <TileLayer
                 key={isDarkMode ? 'dark' : 'light'}
-                url={
-                    isDarkMode
-                        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                        : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                }
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url={tileUrl(isDarkMode)}
+                attribution={tileAttribution}
             />
             <Marker
                 position={aerodomeLocation}

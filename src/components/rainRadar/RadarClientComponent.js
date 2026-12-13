@@ -10,6 +10,7 @@ import {
 } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import {tileUrl, tileAttribution} from '@/lib/mapTiles';
 import proj4 from 'proj4'; // Import proj4
 import {projectionBounds} from '@/lib/fmiQueryData';
 
@@ -192,12 +193,8 @@ export default function RadarClientComponent({data}) {
         >
             <TileLayer
                 key={isDarkMode ? 'dark' : 'light'}
-                url={
-                    isDarkMode
-                        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-                        : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-                }
-                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                url={tileUrl(isDarkMode)}
+                attribution={tileAttribution}
             />
 
             <Marker
