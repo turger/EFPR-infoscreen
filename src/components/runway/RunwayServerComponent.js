@@ -28,17 +28,22 @@ export default function RunwayServerComponent() {
     const windDirection = weatherData.observation.windDirectionOBSERVATION;
     const wind = weatherData.observation.WindOBSERVATION;
 
-    const stationsData = Object.keys(stationData.stations).map((stationId) => {
-        const station = stationData.stations[stationId][0];
-        const site = station[8][0];
-        return {
-            id: stationId,
-            name: station[1],
-            temp: station[6],
-            condition: station[5],
-            siteId: site.site_id,
-        };
-    });
+    const fields = stationData.fields ?? [];
+    const col = (name) => fields.indexOf(name);
+
+    const stationsData = Object.keys(stationData.stations ?? {}).map(
+        (stationId) => {
+            const station = stationData.stations[stationId][0] ?? [];
+            const site = station[col('sites')]?.[0];
+            return {
+                id: stationId,
+                name: station[col('st_name')],
+                temp: station[col('SURFACE_TEMPERATURE')],
+                condition: station[col('SURFACE_STATE')],
+                siteId: site?.site_id,
+            };
+        }
+    );
 
     return (
         <RunwayClientComponent
