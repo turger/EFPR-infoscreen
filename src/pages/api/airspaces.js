@@ -55,6 +55,8 @@ export default async function getAirspaces(req, res) {
             features: combinedFeatures,
         };
 
+        // Let the Firebase Hosting CDN serve repeated requests without invoking the function
+        res.setHeader('Cache-Control', 'public, s-maxage=300');
         res.status(200).json(combinedData);
     } catch (error) {
         console.log('Error fetching data:', error);

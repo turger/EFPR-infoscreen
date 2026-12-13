@@ -4,6 +4,8 @@ let adsbCache = {
     lastFetch: 0,
 };
 const CACHE_DURATION = 4000; // Cache duration 4 seconds
+// Let the Firebase Hosting CDN serve repeated requests without invoking the function
+const CDN_CACHE_HEADER = 'public, s-maxage=4';
 
 export default async function getAdsbData(req, res) {
     try {
@@ -17,6 +19,7 @@ export default async function getAdsbData(req, res) {
         const now = Date.now();
         if (adsbCache.data && now - adsbCache.lastFetch < CACHE_DURATION) {
             // Return cached data if still valid
+            res.setHeader('Cache-Control', CDN_CACHE_HEADER);
             return res.status(200).json(adsbCache.data);
         }
 
@@ -41,6 +44,7 @@ export default async function getAdsbData(req, res) {
             lastFetch: now,
         };
 
+        res.setHeader('Cache-Control', CDN_CACHE_HEADER);
         res.status(200).json(data);
     } catch (error) {
         console.log('Error fetching ADS-B data:', error);

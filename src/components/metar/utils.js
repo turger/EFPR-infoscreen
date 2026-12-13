@@ -1,7 +1,6 @@
 import convert from 'xml-js';
 
 // Builds METAR-like reports from FMI automatic weather station observations.
-// The station has no ceilometer, so cloud heights are reported as unknown (///).
 
 const MS_TO_KT = 1.943844;
 
@@ -109,17 +108,64 @@ const getWeatherString = (wawa, visibility) => {
     return code;
 };
 
-// Total cloud cover in oktas. 9 means the sky is obscured.
-const getCloudString = (totalcloudcover) => {
-    if (!isValid(totalcloudcover)) return '//////';
+const M_TO_FT = 3.28084;
+const MAX_CLOUD_LAYERS = 3;
 
-    const oktas = Math.round(totalcloudcover);
-    if (oktas === 0) return 'NCD';
-    if (oktas <= 2) return 'FEW///';
-    if (oktas <= 4) return 'SCT///';
-    if (oktas <= 7) return 'BKN///';
-    if (oktas === 8) return 'OVC///';
-    return 'VV///';
+// Cloud base in hundreds of feet, rounded down: 100 ft steps up to
+// 10 000 ft, 1000 ft steps above.
+const getCloudHeightString = (meters) => {
+    const feet = meters * M_TO_FT;
+    const hundreds =
+        feet < 10000 ? Math.floor(feet / 100) : Math.floor(feet / 1000) * 10;
+    return String(hundreds).padStart(3, '0');
+};
+
+const getCloudAmount = (oktas) => {
+    if (oktas <= 2) return 'FEW';
+    if (oktas <= 4) return 'SCT';
+    if (oktas <= 7) return 'BKN';
+    return 'OVC';
+};
+
+// Minimum amounts ICAO allows for the 1st, 2nd and 3rd reported layer.
+const LAYER_MIN_OKTAS = [1, 3, 5];
+
+// The ceilometer gives the base of up to four layers, but open data has only
+// the total cloud cover, not the amount per layer. The highest reported layer
+// gets the total amount and the layers below it the smallest amount ICAO
+// allows for their position, so lower layer amounts are estimates.
+const getCloudString = (totalcloudcover, layerHeights) => {
+    const oktas = isValid(totalcloudcover) ? Math.round(totalcloudcover) : null;
+    const heights = layerHeights
+        .filter(isValid)
+        .sort((a, b) => a - b)
+        .slice(0, MAX_CLOUD_LAYERS);
+
+    // 9 oktas means the sky is obscured; the ceilometer reports the vertical visibility.
+    if (oktas === 9) {
+        return heights.length
+            ? `VV${getCloudHeightString(heights[0])}`
+            : 'VV///';
+    }
+
+    if (heights.length === 0) {
+        if (oktas === null) return '//////';
+        if (oktas === 0) return 'NCD';
+        return `${getCloudAmount(oktas)}///`;
+    }
+
+    return heights
+        .map((height, index) => {
+            const isHighest = index === heights.length - 1;
+            let amount = '///';
+            if (oktas !== null && oktas > 0) {
+                amount = getCloudAmount(
+                    isHighest ? oktas : Math.min(LAYER_MIN_OKTAS[index], oktas)
+                );
+            }
+            return `${amount}${getCloudHeightString(height)}`;
+        })
+        .join(' ');
 };
 
 const getWindString = (wd, ws, wg) => {
@@ -175,13 +221,19 @@ export const buildMetar = ({
     ws_10min,
     wg_10min,
     wd_10min,
+    ch1_aws,
+    ch2_aws,
+    ch3_aws,
+    ch4_aws,
 }) => {
+    const layerHeights = [ch1_aws, ch2_aws, ch3_aws, ch4_aws];
     const weather = getWeatherString(wawa, visibility);
     const isCavok =
         isValid(visibility) &&
         visibility >= 10000 &&
         isValid(totalcloudcover) &&
         Math.round(totalcloudcover) === 0 &&
+        !layerHeights.some(isValid) &&
         weather === '';
 
     // CAVOK replaces the visibility, weather and cloud groups.
@@ -190,7 +242,7 @@ export const buildMetar = ({
         : [
               getVisibilityString(visibility),
               weather,
-              getCloudString(totalcloudcover),
+              getCloudString(totalcloudcover, layerHeights),
           ];
 
     const groups = [

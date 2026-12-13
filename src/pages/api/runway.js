@@ -86,6 +86,8 @@ export default async function handler(req, res) {
             data = await fetchDataWithToken(apiUrl, accessToken); // Retry with new token
         }
 
+        // Let the Firebase Hosting CDN serve repeated requests without invoking the function
+        res.setHeader('Cache-Control', 'public, s-maxage=300');
         res.status(200).json(data);
     } catch (error) {
         console.error(`Error in handler: ${error.message}`);

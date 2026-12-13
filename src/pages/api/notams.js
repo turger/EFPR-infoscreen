@@ -18,7 +18,9 @@ export default async function GET(req, res) {
         );
 
         if (!response.ok) {
-            res.status(500).json({message: 'Failed to fetch NOTAM data'});
+            return res
+                .status(500)
+                .json({message: 'Failed to fetch NOTAM data'});
         }
 
         const htmlContent = await response.text();
@@ -39,5 +41,7 @@ export default async function GET(req, res) {
         lastFetchTime = Date.now();
     }
 
+    // Let the Firebase Hosting CDN serve repeated requests without invoking the function
+    res.setHeader('Cache-Control', 'public, s-maxage=600');
     res.status(200).json({data: cachedData});
 }

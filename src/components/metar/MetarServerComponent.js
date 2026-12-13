@@ -15,7 +15,7 @@ export default function MetarServerComponent() {
     const startTime = oneHourAgo.toISOString();
 
     const parameters =
-        'humidity,wawa,temperature,visibility,winddirection,wd_10min,windspeedms,ws_10min,windgust,wg_10min,dewpoint,totalcloudcover,pressure';
+        'humidity,wawa,temperature,visibility,winddirection,wd_10min,windspeedms,ws_10min,windgust,wg_10min,dewpoint,totalcloudcover,pressure,ch1_aws,ch2_aws,ch3_aws,ch4_aws';
 
     const weatherApiUrl = `https://opendata.fmi.fi/wfs?service=WFS&version=2.0.0&request=GetFeature&storedquery_id=fmi::observations::weather::simple&fmisid=${weatherStation}&starttime=${startTime}&parameters=${parameters}&format=application/xml`;
 
